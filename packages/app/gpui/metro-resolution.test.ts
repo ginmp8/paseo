@@ -175,6 +175,14 @@ const CASES = [
     web: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.tsx"),
   },
   {
+    label: "switch cover surface",
+    origin: path.join(APP_DIR, "src/mobile-panels/switch-cover.tsx"),
+    specifier: "./switch-cover-surface",
+    gpui: path.join(APP_DIR, "src/mobile-panels/switch-cover-surface.gpui.tsx"),
+    native: path.join(APP_DIR, "src/mobile-panels/switch-cover-surface.native.tsx"),
+    web: path.join(APP_DIR, "src/mobile-panels/switch-cover-surface.tsx"),
+  },
+  {
     label: "pointer capabilities",
     origin: path.join(APP_DIR, "src/components/ui/control-sizing.ts"),
     specifier: "@/hooks/pointer-capabilities",
@@ -586,6 +594,17 @@ describe("GPUI Metro platform rule", () => {
           name.includes("content-drag"),
       ),
     ).toEqual([]);
+  });
+
+  test("the GPUI switch cover surface resolves to the Reanimated implementation without self-cycling or pulling native", () => {
+    const { visited } = walkGpuiImportGraph(
+      path.join(APP_DIR, "src/mobile-panels/switch-cover-surface.gpui.tsx"),
+    );
+
+    expect(visited).toContain(path.join(APP_DIR, "src/mobile-panels/switch-cover-reanimated.tsx"));
+    expect([...visited].filter((file) => file.endsWith("switch-cover-surface.native.tsx"))).toEqual(
+      [],
+    );
   });
 
   // Only a bundle runs this plugin, and it rejects some export shapes that typecheck.
